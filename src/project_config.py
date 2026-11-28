@@ -10,9 +10,9 @@ def load_config(config_path: Path ):
     Args:
         config_path (Path): Path to the configuration file.
     Returns:
-        dict:Dictionray with project configuration parameters.
+        dict:Dictionary with project configuration parameters.
         """
-    with open(config_path, "r") as file:
+    with open(config_path, "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
     return config
 

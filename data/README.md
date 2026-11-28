@@ -12,7 +12,7 @@ Ocena ryzyka niewypłacalności posiadaczy kart kredytowych z kalibracją prawdo
 - Liczba obserwacji: około 30 000.
 - Dane dotyczą klientów kart kredytowych na Tajwanie.
 - Dane historyczne z 2005 roku.
-- Zmienna docelowa: `default.payment.next.month` — do potwierdzenia po pobraniu i sprawdzeniu danych.
+- Zmienna docelowa: `default payment next month` — potwierdzone przy pobraniu i sprawdzeniu danych- 'notebook 00_pozyskanie_danych'.
 
 ## Organizacja plików
 

@@ -7,7 +7,8 @@ project:
 data:
   raw_dir: "data/raw"
   processed_dir: "data/processed"
-  target_column: "default.payment.next.month"
+  interim_dir: "data/interim"
+  target_column: "default payment next month"
 
 split:
   test_size: 0.20
