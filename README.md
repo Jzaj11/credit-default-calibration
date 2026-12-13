@@ -1,9 +1,167 @@
-# credit-default-calibration
-Projekt analizy ryzyka niewypłacalności posiadaczy kart kredytowych z wykorzystaniem uczenia maszynowego. Porównanie modeli klasyfikacyjnych, ocena jakości predykcji oraz kalibracja prawdopodobieństw niewypłacalności.
+# Credit Default Calibration
+Projekt poświęcony analizie ryzyka niewypłacalności posiadaczy kart kredytowych z wykorzystaniem metod uczenia maszynowego. Jego celem jest porównanie modeli klasyfikacyjnych oraz ocena jakości przewidywanych przez nie prawdopodobieństw niewypłacalności, ze szczególnym uwzględnieniem ich kalibracji.
 
-1. Utworzenie środowsika wirutalnego
+# Cel badawczy
+
+Celem projektu jest zbadanie, w jakim stopniu wybrane modele uczenia maszynowego pozwalają przewidywać niewypłacalność posiadaczy kart kredytowych oraz jak zastosowanie metod kalibracji wpływa na wiarygodność uzyskiwanych prawdopodobieństw.
+
+W projekcie istotne jest nie tylko rozróżnianie klientów, którzy nie spłacą zobowiązań, od klientów regulujących płatności, ale również poprawne szacowanie indywidualnego poziomu ryzyka.
+
+# Pytania badawcze
+
+- Który z analizowanych modeli osiąga najlepszą skuteczność predykcyjną przed zastosowaniem kalibracji?
+- Który model generuje najlepiej skalibrowane prawdopodobieństwa bez dodatkowej kalibracji?
+- W jakim stopniu zastosowanie metod kalibracji poprawia jakość przewidywanych prawdopodobieństw niewypłacalności?
+- Czy poprawa kalibracji wiąże się ze zmianą zdolności modelu do rozróżniania klientów o różnym poziomie ryzyka?
+
+# Hipotezy badawcze
+
+H1: Analizowane modele różnią się pod względem jakości kalibracji przewidywanych prawdopodobieństw przed zastosowaniem dodatkowych metod kalibracji.
+H2: Zastosowanie metod kalibracji poprawia jakość przewidywanych prawdopodobieństw niewypłacalności.
+H3: Poprawa jakości kalibracji nie musi oznaczać analogicznej poprawy zdolności modelu do rozróżniania klientów o różnym poziomie ryzyka.
+H4: Skuteczność kalibracji zależy od zastosowanego modelu oraz wybranej metody kalibracji.
+
+# Zbiór danych
+
+Projekt wykorzystuje zbiór Default of Credit Card Clients, udostępniony przez UCI Machine Learning Repository.
+
+Źródło: UCI Machine Learning Repository – Default of Credit Card Clients
+
+Liczba obserwacji: 30 000.
+
+Dane dotyczą klientów kart kredytowych na Tajwanie.
+
+Okres, którego dotyczą dane: 2005 rok.
+
+Zmienna docelowa: default payment next month.
+
+# Pobieranie danych
+
+Dane nie są przechowywane w repozytorium GitHub. Przed uruchomieniem notebooka należy pobrać je samodzielnie.
+
+Przejdź na stronę UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/350/default+credit+card+clients
+
+Pobierz plik Excel ze zbiorem danych (.xls)
+
+W katalogu głównym projektu utwórz folder data, a w nim podfolder raw, jeśli jeszcze nie istnieją.
+
+Umieść pobrany plik Excel w folderze data/raw.
+
+Notebook automatycznie wyszukuje pliki z rozszerzeniem .xls lub .xlsx. W folderze data/raw powinien znajdować się dokładnie jeden taki plik.
+
+# Struktura projektu
+
+credit-default-calibration/
+│
+├── data/
+│   ├── raw/                  # Oryginalne dane źródłowe
+│   ├── interim/              # Dane pośrednie
+│   └── processed/            # Dane przygotowane do dalszych etapów
+│
+├── notebooks/
+│   └── 00_pozyskanie_danych.ipynb
+│
+├── outputs/
+│   ├── figures/              # Wykresy
+│   ├── models/               # Zapisane modele
+│   └── tables/               # Tabele wynikowe
+│
+├── src/
+│   ├── project_config.py     # Konfiguracja projektu i funkcje pomocnicze
+│   └── validation.py         # Funkcje walidacji danych
+│
+├── requirements.txt          # Wymagane biblioteki Pythona
+├── .gitignore
+└── README.md
+
+Katalogi data/raw, data/interim i data/processed są lokalnymi katalogami roboczymi. Ich zawartość nie jest przechowywana w repozytorium GitHub.
+
+# Wymagania
+
+Python 3.12
+Git
+Biblioteki wymienione w pliku requirements.txt
+Instalacja i konfiguracja środowiska
+
+## Windows (PowerShell)
+
+Sklonuj repozytorium i przejdź do katalogu projektu:
+
+git clone https://github.com/Jzaj11/credit-default-calibration.git
+cd credit-default-calibration
+
+Utwórz środowisko wirtualne:
+
 py -3.12 -m venv .venv
 
-2. Instalacja bibliotek z requirements.txt
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Aktywuj środowisko:
+
+.\.venv\Scripts\Activate.ps1
+
+Zaktualizuj pip i zainstaluj wymagane biblioteki:
+
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+## Linux / macOS
+
+Sklonuj repozytorium i przejdź do katalogu projektu:
+
+git clone https://github.com/Jzaj11/credit-default-calibration.git
+cd credit-default-calibration
+
+Utwórz środowisko wirtualne:
+
+python3.12 -m venv .venv
+
+Aktywuj środowisko:
+
+source .venv/bin/activate
+
+Zaktualizuj pip i zainstaluj wymagane biblioteki:
+
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+# Uruchamianie notebooka
+
+Aktualnie projekt zawiera notebook odpowiedzialny za pobranie, wczytanie i walidację danych.
+
+Notebook należy uruchamiać w następującej kolejności:
+
+1. 00_pozyskanie_danych.ipynb : Wczytanie danych źródłowych, sprawdzenie ich struktury i poprawności oraz zapis danych pośrednich.
+
+Aby uruchomić notebook:
+
+Upewnij się, że środowisko wirtualne jest aktywne.
+
+Sprawdź, czy plik Excel znajduje się w data/raw.
+
+Uruchom Jupyter Notebook: jupyter notebook
+
+Otwórz notebooks/00_pozyskanie_danych.ipynb.
+
+Wybierz kernel odpowiadający środowisku .venv.
+
+Uruchom wszystkie komórki notebooka w kolejności.
+
+Po poprawnym wykonaniu notebook zapisze przygotowany plik CSV w lokalizacji:
+
+data/interim/credit_default_data.csv
+
+Jeżeli plik o tej nazwie już istnieje, zostanie nadpisany.
+
+Walidacja danych
+
+W procesie pozyskiwania danych wykonywane są kontrole obejmujące:
+
+- zgodność liczby rekordów z oczekiwaną wartością,
+- zgodność nazw, liczby i kolejności kolumn ze strukturą referencyjną,
+- wykrywanie brakujących i nieoczekiwanych kolumn,
+- sprawdzenie brakujących wartości w identyfikatorach klientów,
+- sprawdzenie unikalności identyfikatorów klientów,
+- sprawdzenie brakujących wartości w zmiennej docelowej,
+- sprawdzenie, czy zmienna docelowa zawiera wyłącznie wartości binarne 0 i 1,
+- prezentację rozkładu zmiennej docelowej.
+
+Szczegóły dotyczące zbioru danych i organizacji plików znajdują się w data/README.md.
