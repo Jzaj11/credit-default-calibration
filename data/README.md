@@ -12,11 +12,11 @@
 
 ## Organizacja plików
 
-- `raw/` — oryginalne, niezmodyfikowane dane pobrane z UCI.
-- `interim/` - oryginalny zbiór danych zapisany w formacie csv
-- `processed/` — dane przygotowane do analizy i modelowania.
+Katalog `data/` zawiera dane wykorzystywane na kolejnych etapach projektu:
 
-Pliki danych nie są przechowywane w repozytorium Git. Dokumentacja opisuje ich źródło i sposób organizacji.
+- `raw/` — oryginalne, niezmodyfikowane dane pobrane z UCI.
+- `interim/` — zbiór danych zapisany w formacie CSV na etapie pozyskiwania danych.
+- `processed/` — przygotowane dane przeznaczone do modelowania.
 
 ## Walidacja danych
 
@@ -34,13 +34,30 @@ Zakres walidacji obejmuje:
 
 W przypadku wykrycia niezgodności walidacja zgłasza błąd i przerywa dalsze wykonywanie odpowiedniej kontroli.
 
+## Dane przetworzone
+
+W katalogu `processed/` przechowywane są:
+
+**Macierze cech:**
+- `X_train_lr`, `X_val_lr`, `X_test_lr` — dane po preprocessingu przeznaczonym dla regresji logistycznej.
+- `X_train_trees`, `X_val_trees`, `X_test_trees` — dane po preprocessingu przeznaczonym dla modeli drzewiastych.
+
+Macierze rzadkie zapisywane są w formacie NPZ, natomiast macierze gęste w formacie NPY.
+
+**Zmienne docelowe:**
+- `y_train.csv`
+- `y_val.csv`
+- `y_test.csv`
+
+Zbiory treningowy, walidacyjny i testowy są przechowywane oddzielnie. Podział zachowuje proporcje klas zmiennej docelowej.
+
 ## Przechowywanie danych
 
-Pliki danych nie są przechowywane w repozytorium GitHub. Zostały wykluczone z kontroli wersji za pomocą pliku .gitignore.
+Pliki danych nie są przechowywane w repozytorium GitHub. Zostały wykluczone z kontroli wersji za pomocą pliku `.gitignore`.
 
-Po sklonowaniu repozytorium należy samodzielnie utworzyć wymagane katalogi i pobrać oryginalny zbiór danych ze wskazanego źródła.
+Wymagane katalogi są tworzone automatycznie przez kod projektu. Dane należy pobrać ze wskazanego źródła i przeprowadzić kolejne etapy przetwarzania zgodnie z notebookami.
 
-Dokumentacja opisuje organizację danych, natomiast same pliki są przechowywane lokalnie w środowisku roboczym projektu.
+Dokumentacja opisuje źródło, organizację i sposób przechowywania danych, natomiast same pliki pozostają lokalnie w środowisku roboczym projektu.
 
 ## Uwaga
 
