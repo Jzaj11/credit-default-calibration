@@ -24,30 +24,87 @@ H4: Skuteczność kalibracji zależy od zastosowanego modelu oraz wybranej metod
 # Zbiór danych
 
 Projekt wykorzystuje zbiór Default of Credit Card Clients, udostępniony przez UCI Machine Learning Repository.
-
 Źródło: UCI Machine Learning Repository – Default of Credit Card Clients
-
 Liczba obserwacji: 30 000.
-
 Dane dotyczą klientów kart kredytowych na Tajwanie.
-
 Okres, którego dotyczą dane: 2005 rok.
-
 Zmienna docelowa: default payment next month.
 
 # Pobieranie danych
 
 Dane nie są przechowywane w repozytorium GitHub. Przed uruchomieniem notebooka należy pobrać je samodzielnie.
 
-Przejdź na stronę UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/350/default+credit+card+clients
-
-Pobierz plik Excel ze zbiorem danych (.xls)
-
-W katalogu głównym projektu utwórz folder data, a w nim podfolder raw, jeśli jeszcze nie istnieją.
-
-Umieść pobrany plik Excel w folderze data/raw.
+1. Przejdź na stronę UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/350/default+credit+card+clients
+2. Pobierz plik Excel ze zbiorem danych (.xls)
+3. W katalogu głównym projektu utwórz folder data, a w nim podfolder raw, jeśli jeszcze nie istnieją.
+4. Umieść pobrany plik Excel w folderze data/raw.
 
 Notebook automatycznie wyszukuje pliki z rozszerzeniem .xls lub .xlsx. W folderze data/raw powinien znajdować się dokładnie jeden taki plik.
+# Zakres realizacji projektu
+
+Projekt podzielono na kolejne etapy, realizowane w osobnych notebookach.
+
+## 1. Pozyskanie i walidacja danych
+
+Notebook 00_pozyskanie_danych.ipynb odpowiada za:
+
+- wczytanie danych źródłowych,
+- kontrolę struktury i poprawności danych,
+- sprawdzenie zgodności nazw i kolejności kolumn,
+- kontrolę brakujących wartości i identyfikatorów,
+- sprawdzenie rozkładu zmiennej docelowej,
+- zapis danych pośrednich.
+
+## 2. Eksploracyjna analiza danych (EDA)
+
+Notebook 01_eda.ipynb obejmuje:
+
+- analizę struktury i typów zmiennych,
+- analizę rozkładów zmiennych numerycznych i kategorycznych,
+- analizę zmiennej docelowej i niezbalansowania klas,
+- analizę zależności pomiędzy cechami a niewypłacalnością,
+- wizualizację najważniejszych zależności,
+- omówienie potencjalnych ograniczeń i aspektów etycznych wykorzystania wybranych zmiennych w modelach scoringowych.
+
+## 3. Przygotowanie danych
+
+Notebook 02_przygotowanie_danych.ipynb odpowiada za:
+
+- usunięcie 35 zduplikowanych obserwacji, zidentyfikowanych z pominięciem kolumny ID,
+- usunięcie kolumny identyfikatora ID,
+- podział danych na zbiór treningowy, walidacyjny i testowy,
+- przygotowanie cech numerycznych i kategorycznych,
+- skalowanie cech numerycznych dla regresji logistycznej,
+- kodowanie zmiennych kategorycznych z wykorzystaniem One-Hot Encoding,
+- zapis przygotowanych danych i podziałów do lokalnego katalogu data/processed.
+
+Zastosowano stratyfikowany podział danych w proporcji:
+
+- zbiór treningowy: 60%,
+- zbiór walidacyjny: 20%,
+- zbiór testowy: 20%.
+
+Po usunięciu duplikatów i kolumny identyfikatora zbiór obejmuje 29 965 obserwacji.
+
+## 4. Modelowanie i ocena modeli bazowych
+
+Notebook 03_modelowanie.ipynb obejmuje budowę i ocenę trzech modeli klasyfikacyjnych:
+
+- Logistic Regression,
+- Random Forest,
+- Gradient Boosting.
+
+Wspólny preprocessing został zaimplementowany w module src/preprocessing.py i jest dołączany do modeli z wykorzystaniem Pipeline biblioteki scikit-learn.
+
+Modele oceniane są na zbiorze walidacyjnym z wykorzystaniem następujących metryk:
+
+- ROC AUC – zdolność modelu do rozróżniania klas,
+- Precision – precyzja klasyfikacji przypadków niewypłacalności,
+- Recall – czułość klasyfikacji przypadków niewypłacalności,
+- Brier Score – jakość przewidywanych prawdopodobieństw,
+- Log Loss – jakość przewidywanych prawdopodobieństw z uwzględnieniem błędów o wysokiej pewności.
+
+Kolejnym etapem projektu będzie walidacja krzyżowa oraz porównanie metod kalibracji prawdopodobieństw. Zbiór testowy zostanie wykorzystany do końcowej oceny wybranych modeli i metod.
 
 # Struktura projektu
 
@@ -125,25 +182,29 @@ python -m pip install -r requirements.txt
 
 # Uruchamianie notebooka
 
-Aktualnie projekt zawiera notebook odpowiedzialny za pobranie, wczytanie i walidację danych.
-
-Notebook należy uruchamiać w następującej kolejności:
+Notebooki należy uruchamiać w następującej kolejności:
 
 1. 00_pozyskanie_danych.ipynb : Wczytanie danych źródłowych, sprawdzenie ich struktury i poprawności oraz zapis danych pośrednich.
+2. 01_eda.ipynb – eksploracyjna analiza danych.
+3. 02_przygotowanie_danych.ipynb – czyszczenie, podział danych i preprocessing.
+4. 03_modelowanie.ipynb – trenowanie i ocena modeli bazowych.
 
-Aby uruchomić notebook:
+Aby uruchomić notebooki:
 
-Upewnij się, że środowisko wirtualne jest aktywne.
+1. Upewnij się, że środowisko wirtualne jest aktywne.
+2. Sprawdź, czy plik Excel znajduje się w data/raw.
+3. Uruchom Jupyter Notebook: jupyter notebook
+4. Otwórz wybrany notebook z katalogu notebooks
+5. Wybierz kernel odpowiadający środowisku .venv.
+6. Uruchom wszystkie komórki notebooka w kolejności.
 
-Sprawdź, czy plik Excel znajduje się w data/raw.
+# Konfiguracja projektu
 
-Uruchom Jupyter Notebook: jupyter notebook
+Parametry projektu, w tym ziarno losowości, ścieżki do katalogów danych oraz ustawienia modelowania, są przechowywane w pliku config.yaml.
 
-Otwórz notebooks/00_pozyskanie_danych.ipynb.
+Wspólne funkcje konfiguracyjne i pomocnicze znajdują się w module src/project_config.py.
 
-Wybierz kernel odpowiadający środowisku .venv.
-
-Uruchom wszystkie komórki notebooka w kolejności.
+Walidacja danych została wydzielona do modułu src/validation.py, natomiast definicje cech i funkcje preprocessingu znajdują się w src/preprocessing.py.
 
 Po poprawnym wykonaniu notebook zapisze przygotowany plik CSV w lokalizacji:
 
@@ -151,7 +212,7 @@ data/interim/credit_default_data.csv
 
 Jeżeli plik o tej nazwie już istnieje, zostanie nadpisany.
 
-Walidacja danych
+# Walidacja danych
 
 W procesie pozyskiwania danych wykonywane są kontrole obejmujące:
 
