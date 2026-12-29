@@ -139,6 +139,47 @@ W każdej replikacji losowane są ze zwracaniem obserwacje ze zbioru testowego, 
 
 Na podstawie rozkładu bootstrapowego wyznaczane są 95-procentowe przedziały ufności dla ocenianych miar oraz różnic pomiędzy modelami. W przypadku ROC-AUC i PR-AUC przedziały ufności dla różnic służą również do oceny, czy zmiana zdolności dyskryminacyjnej po kalibracji jest praktycznie istotna. Przyjęta granica równoważności wynosi ±0,01.
 
+## 5. Protokół eksperymentalny i kalibracja prawdopodobieństw
+
+W kolejnym etapie projektu przeprowadzone zostanie porównanie dwóch strategii kalibracji prawdopodobieństw: wykorzystującej osobny zbiór kalibracyjny oraz walidację krzyżową z wykorzystaniem klasy `CalibratedClassifierCV` biblioteki scikit-learn.
+
+W obu strategiach zachowany zostanie ten sam podział danych na zbiory treningowy, walidacyjny i testowy. Zbiór testowy nie będzie wykorzystywany podczas dopasowywania modeli, kalibratorów ani wyboru najlepszej metody.
+
+### Podział zbioru treningowego
+
+Zbiór treningowy zostanie podzielony stratyfikacyjnie na:
+- 80% – część przeznaczoną do uczenia modeli,
+- 20% – część przeznaczoną do dopasowania kalibratorów w pierwszej strategii.
+
+### Porównywane strategie
+
+**Strategia A – osobny zbiór kalibracyjny**
+
+Model zostanie wytrenowany na 80% zbioru treningowego. Następnie jego predykcje na pozostałych 20% zostaną wykorzystane do dopasowania kalibratora.
+
+**Strategia B – kalibracja z wykorzystaniem walidacji krzyżowej**
+
+Kalibracja zostanie przeprowadzona z wykorzystaniem klasy `CalibratedClassifierCV` i pięciokrotnej stratyfikowanej walidacji krzyżowej. Kalibrator zostanie dopasowany na podstawie predykcji out-of-fold, a model bazowy zostanie ponownie wytrenowany na całej części modelowej.
+
+W obu strategiach zostaną porównane dwie metody kalibracji:
+- Sigmoid (Platt scaling),
+- Isotonic regression.
+
+Eksperyment obejmie trzy modele bazowe: Logistic Regression, Random Forest oraz Gradient Boosting, co daje łącznie 12 wariantów kalibracji.
+
+### Ocena i wybór metody
+
+Wszystkie warianty zostaną ocenione na tym samym zbiorze walidacyjnym. Porównanie obejmie:
+- ROC AUC,
+- Precision,
+- Recall,
+- Brier Score,
+- Log Loss,
+- wykresy kalibracji,
+- intercept i slope kalibracji.
+
+Wybór najlepszej strategii i metody kalibracji zostanie dokonany na podstawie wyników walidacyjnych. Zbiór testowy zostanie wykorzystany dopiero w końcowym etapie do niezależnej oceny wybranego rozwiązania.
+
 # Struktura projektu
 
 credit-default-calibration/
