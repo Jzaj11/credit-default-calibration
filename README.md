@@ -9,17 +9,20 @@ W projekcie istotne jest nie tylko rozróżnianie klientów, którzy nie spłac�
 
 # Pytania badawcze
 
-- Który z analizowanych modeli osiąga najlepszą skuteczność predykcyjną przed zastosowaniem kalibracji?
-- Który model generuje najlepiej skalibrowane prawdopodobieństwa bez dodatkowej kalibracji?
-- W jakim stopniu zastosowanie metod kalibracji poprawia jakość przewidywanych prawdopodobieństw niewypłacalności?
-- Czy poprawa kalibracji wiąże się ze zmianą zdolności modelu do rozróżniania klientów o różnym poziomie ryzyka?
+- Który z analizowanych modeli (Logistic Regression, Random Forest, Gradient Boosting) osiąga najlepszą jakość kalibracji przewidywanych prawdopodobieństw przed zastosowaniem dodatkowych metod kalibracji?
+- W jakim stopniu zastosowanie metod kalibracji (sigmoid i isotonic), z wykorzystaniem wydzielonego zbioru kalibracyjnego lub walidacji krzyżowej, poprawia jakość przewidywanych prawdopodobieństw?
+- Czy zastosowanie metod kalibracji wpływa na zdolność modeli do rozróżniania klientów o różnym poziomie ryzyka niewypłacalności?
+- Czy skuteczność kalibracji zależy od rodzaju modelu bazowego, zastosowanej metody kalibracji oraz strategii jej przeprowadzenia?
 
 # Hipotezy badawcze
 
-H1: Analizowane modele różnią się pod względem jakości kalibracji przewidywanych prawdopodobieństw przed zastosowaniem dodatkowych metod kalibracji.
-H2: Zastosowanie metod kalibracji poprawia jakość przewidywanych prawdopodobieństw niewypłacalności.
-H3: Poprawa jakości kalibracji nie musi oznaczać analogicznej poprawy zdolności modelu do rozróżniania klientów o różnym poziomie ryzyka.
-H4: Skuteczność kalibracji zależy od zastosowanego modelu oraz wybranej metody kalibracji.
+H1: Modele Logistic Regression, Random Forest i Gradient Boosting różnią się jakością kalibracji prawdopodobieństw przed zastosowaniem dodatkowej kalibracji. Hipoteza będzie weryfikowana przez porównanie Brier Score, Log Loss i Expected Calibration Error (ECE) na zbiorze testowym.
+
+H2: Zastosowanie metod kalibracji sigmoid lub isotonic prowadzi do poprawy jakości przewidywanych prawdopodobieństw względem modeli bazowych. Poprawa będzie oceniana na podstawie obniżenia wartości Brier Score, Log Loss i ECE.
+
+H3: Zastosowanie metod kalibracji nie powoduje praktycznie istotnej zmiany zdolności modeli do rozróżniania klientów o różnym poziomie ryzyka. Hipoteza będzie weryfikowana przez porównanie ROC-AUC i PR-AUC przed kalibracją i po kalibracji. Za granicę praktycznej istotności przyjęto bezwzględną różnicę 0,01 dla każdej z miar.
+
+H4: Skuteczność kalibracji zależy od rodzaju modelu bazowego, metody kalibracji i strategii jej przeprowadzenia. Hipoteza będzie weryfikowana przez porównanie zmian Brier Score, Log Loss i ECE pomiędzy modelami bazowymi oraz ich skalibrowanymi wariantami.
 
 # Zbiór danych
 
@@ -86,25 +89,55 @@ Zastosowano stratyfikowany podział danych w proporcji:
 
 Po usunięciu duplikatów i kolumny identyfikatora zbiór obejmuje 29 965 obserwacji.
 
-## 4. Modelowanie i ocena modeli bazowych
+## 4. Modelowanie, strojenie i kalibracja modeli
 
-Notebook 03_modelowanie.ipynb obejmuje budowę i ocenę trzech modeli klasyfikacyjnych:
+Notebook `03_modelowanie.ipynb` obejmuje budowę, strojenie, ocenę i kalibrację trzech modeli klasyfikacyjnych:
 
 - Logistic Regression,
 - Random Forest,
 - Gradient Boosting.
 
-Wspólny preprocessing został zaimplementowany w module src/preprocessing.py i jest dołączany do modeli z wykorzystaniem Pipeline biblioteki scikit-learn.
+Wspólny preprocessing został zaimplementowany w module `src/preprocessing.py` i jest dołączany do modeli z wykorzystaniem obiektu `Pipeline` biblioteki scikit-learn. Takie podejście pozwala zachować spójność przetwarzania danych oraz ograniczyć ryzyko wycieku informacji podczas walidacji krzyżowej.
 
-Modele oceniane są na zbiorze walidacyjnym z wykorzystaniem następujących metryk:
+Eksperymenty obejmują:
+- ocenę modeli bazowych,
+- strojenie hiperparametrów z wykorzystaniem `GridSearchCV` i stratyfikowanej walidacji krzyżowej,
+- porównanie dwóch strategii kalibracji prawdopodobieństw: z wykorzystaniem wydzielonego zbioru kalibracyjnego oraz walidacji krzyżowej,
+- zastosowanie metod kalibracji sigmoid i isotonic.
 
-- ROC AUC – zdolność modelu do rozróżniania klas,
-- Precision – precyzja klasyfikacji przypadków niewypłacalności,
-- Recall – czułość klasyfikacji przypadków niewypłacalności,
-- Brier Score – jakość przewidywanych prawdopodobieństw,
-- Log Loss – jakość przewidywanych prawdopodobieństw z uwzględnieniem błędów o wysokiej pewności.
+### 4.1. Miary oceny modeli
 
-Kolejnym etapem projektu będzie walidacja krzyżowa oraz porównanie metod kalibracji prawdopodobieństw. Zbiór testowy zostanie wykorzystany do końcowej oceny wybranych modeli i metod.
+Jakość modeli oceniana jest z wykorzystaniem dwóch grup miar.
+
+**Miary zdolności dyskryminacyjnej:**
+- ROC-AUC – zdolność modelu do rozróżniania klientów o różnym poziomie ryzyka,
+- PR-AUC – pole pod krzywą Precision-Recall, istotne przy niezrównoważonych klasach. W implementacji wykorzystywana jest miara Average Precision.
+
+**Miary jakości przewidywanych prawdopodobieństw:**
+- Brier Score – średni kwadratowy błąd przewidywanych prawdopodobieństw,
+- Log Loss – ocena jakości prawdopodobieństw, silnie uwzględniająca błędne predykcje o wysokiej pewności,
+- Expected Calibration Error (ECE) – ważony liczebnością przedziałów błąd kalibracji,
+- calibration intercept i calibration slope – dodatkowe miary diagnostyczne kalibracji.
+
+ECE obliczany jest z wykorzystaniem 10 równych przedziałów prawdopodobieństwa o szerokości 0,1. Przedziały są lewostronnie domknięte i prawostronnie otwarte, z wyjątkiem ostatniego przedziału, który obejmuje również wartość 1,0. Dla każdego przedziału obliczana jest bezwzględna różnica między średnim przewidywanym prawdopodobieństwem a obserwowaną częstością niewypłacalności. Różnice są następnie ważone udziałem obserwacji w danym przedziale.
+
+Ocena kalibracji obejmuje również wykresy niezawodności (reliability diagrams), przedstawiające zależność między średnim przewidywanym prawdopodobieństwem a obserwowaną częstością niewypłacalności.
+
+Precision, Recall i F1 mogą być wykorzystywane jako miary uzupełniające oceny klasyfikacji przy ustalonym progu decyzyjnym. Nie są jednak miarami jakości kalibracji.
+
+### 4.2. Porównanie modeli i metod kalibracji
+
+Zbiór walidacyjny służy do porównania modeli i metod kalibracji oraz wyboru wariantów przeznaczonych do oceny końcowej. Wybór uwzględnia zarówno zdolność dyskryminacyjną, jak i jakość przewidywanych prawdopodobieństw.
+
+Zbiór testowy pozostaje niezależny i nie jest wykorzystywany do strojenia hiperparametrów, wyboru modelu ani dopasowywania kalibracji.
+
+### 4.3. Końcowa ocena i przedziały ufności
+
+Końcowa ocena wybranych modeli i metod kalibracji przeprowadzana jest na niezależnym zbiorze testowym. W celu oszacowania niepewności wyników zastosowana zostanie metoda bootstrap z 2000 replikacjami.
+
+W każdej replikacji losowane są ze zwracaniem obserwacje ze zbioru testowego, z zachowaniem proporcji klas. Dla porównywanych modeli wykorzystywane są te same wylosowane obserwacje, co umożliwia sparowane porównanie wyników.
+
+Na podstawie rozkładu bootstrapowego wyznaczane są 95-procentowe przedziały ufności dla ocenianych miar oraz różnic pomiędzy modelami. W przypadku ROC-AUC i PR-AUC przedziały ufności dla różnic służą również do oceny, czy zmiana zdolności dyskryminacyjnej po kalibracji jest praktycznie istotna. Przyjęta granica równoważności wynosi ±0,01.
 
 ## 5. Protokół eksperymentalny i kalibracja prawdopodobieństw
 
@@ -151,28 +184,32 @@ Wybór najlepszej strategii i metody kalibracji zostanie dokonany na podstawie w
 
 credit-default-calibration/
 │
+├── config.yaml                  # Konfiguracja projektu i eksperymentów
+│
 ├── data/
-│   ├── raw/                  # Oryginalne dane źródłowe
-│   ├── interim/              # Dane pośrednie
-│   └── processed/            # Dane przygotowane do dalszych etapów
+│   ├── raw/                     # Oryginalne dane źródłowe
+│   ├── interim/                 # Dane pośrednie
+│   └── processed/               # Dane po podziale i przygotowaniu
 │
 ├── notebooks/
-│   └── 00_pozyskanie_danych.ipynb
-│
-├── outputs/
-│   ├── figures/              # Wykresy
-│   ├── models/               # Zapisane modele
-│   └── tables/               # Tabele wynikowe
+│   ├── 00_pozyskanie_danych.ipynb
+│   ├── 01_eda.ipynb
+│   ├── 02_przygotowanie_danych.ipynb
+│   └── 03_modelowanie.ipynb
 │
 ├── src/
-│   ├── project_config.py     # Konfiguracja projektu i funkcje pomocnicze
-│   └── validation.py         # Funkcje walidacji danych
+│   ├── project_config.py        # Konfiguracja i funkcje pomocnicze
+│   |── preprocessing.py         # Funkcje przygotowania danych
+|   |__ validation.py           # Walidacja poprawności wgrania danych 
 │
-├── requirements.txt          # Wymagane biblioteki Pythona
+├── requirements.txt             # Wymagane biblioteki Pythona
 ├── .gitignore
 └── README.md
 
-Katalogi data/raw, data/interim i data/processed są lokalnymi katalogami roboczymi. Ich zawartość nie jest przechowywana w repozytorium GitHub.
+Katalogi `data/raw`, `data/interim` i `data/processed` są lokalnymi katalogami roboczymi. Ich zawartość nie jest przechowywana w repozytorium GitHub, z wyjątkiem plików dokumentacyjnych, takich jak `data/README.md`.
+
+Notebooki realizują kolejne etapy projektu: pozyskanie danych, eksploracyjną analizę danych (EDA), przygotowanie danych oraz modelowanie i kalibrację prawdopodobieństw.
+
 
 # Wymagania
 
