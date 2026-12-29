@@ -40,7 +40,7 @@ def create_preprocessor(scale_numeric=True):
         transformers=[
             ("num", numeric_transformer, numeric_features),
             ("nominal", categorical_transformer, nominal_features),
-            ("ordinal", OneHotEncoder(handle_unknown="ignore", sparse_output=False),pay_status_features) 
+            ("pay_status", categorical_transformer, pay_status_features) 
         ],
         remainder="drop"
     )
