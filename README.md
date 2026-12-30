@@ -13,6 +13,9 @@ W projekcie istotne jest nie tylko rozróżnianie klientów, którzy nie spłac�
 - W jakim stopniu zastosowanie metod kalibracji (sigmoid i isotonic), z wykorzystaniem wydzielonego zbioru kalibracyjnego lub walidacji krzyżowej, poprawia jakość przewidywanych prawdopodobieństw?
 - Czy zastosowanie metod kalibracji wpływa na zdolność modeli do rozróżniania klientów o różnym poziomie ryzyka niewypłacalności?
 - Czy skuteczność kalibracji zależy od rodzaju modelu bazowego, zastosowanej metody kalibracji oraz strategii jej przeprowadzenia?
+- Czy metody równoważenia klas poprawiają wykrywanie niewypłacalności i jaki mają wpływ na kalibrację?
+- Czy łączenie rzadkich kategorii wpływa na jakość predykcji i kalibrację modeli?
+- Czy modele wykorzystujące cechy demograficzne różnią się pod względem jakości predykcji i kalibracji w poszczególnych podgrupach od modeli, które tych cech nie wykorzystują?
 
 # Hipotezy badawcze
 

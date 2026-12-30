@@ -14,7 +14,7 @@ pay_status_features = ["PAY_6", "PAY_5", "PAY_4", "PAY_3", "PAY_2", "PAY_0"]
 
 categorical_features = nominal_features + pay_status_features
 
-def create_preprocessor(scale_numeric=True):
+def create_preprocessor(scale_numeric=True, min_frequency=None, exclude_features=None):
     """ Tworzy preprocessor dla cech numerycznych i kategorycznych.
     
     Parametry:
@@ -26,22 +26,54 @@ def create_preprocessor(scale_numeric=True):
     Zwraca:
     Obiekt ColumnTransformer
     """
+    excluded = set(exclude_features or [])
+    numeric_cols = [
+        col for col in numeric_features
+        if col not in excluded
+    ]
+    nominal_cols = [
+        col for col in nominal_features
+        if col not in excluded
+    ]
+    pay_status_cols = [
+        col for col in pay_status_features
+        if col not in excluded
+    ]
+    transformers = []
+    if numeric_cols:
+        numeric_transformer = (
+            StandardScaler() if scale_numeric else "passthrough"
+        )
+        transformers.append(
+            ("num", numeric_transformer, numeric_cols)
+        )
 
-    numeric_transformer = (
-        StandardScaler() if scale_numeric else "passthrough"
-    )
+    if nominal_cols:
+        transformers.append(
+            (
+                "nominal",
+                OneHotEncoder(
+                    handle_unknown="ignore",
+                    sparse_output=False,
+                    min_frequency=min_frequency
+                ),
+                nominal_cols
+            )
+        )
 
-    categorical_transformer = OneHotEncoder(
-        handle_unknown="ignore",
-        sparse_output=False
-    )
+    if pay_status_cols:
+        transformers.append(
+            (
+                "pay_status",
+                OneHotEncoder(
+                    handle_unknown="ignore",
+                    sparse_output=False,
+                    min_frequency=min_frequency
+                ),
+                pay_status_cols
+            )
+        )
 
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ("num", numeric_transformer, numeric_features),
-            ("nominal", categorical_transformer, nominal_features),
-            ("pay_status", categorical_transformer, pay_status_features) 
-        ],
-        remainder="drop"
-    )
-    return preprocessor
+    return ColumnTransformer(
+        transformers=transformers,
+        remainder="drop")
