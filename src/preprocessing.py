@@ -15,17 +15,23 @@ pay_status_features = ["PAY_6", "PAY_5", "PAY_4", "PAY_3", "PAY_2", "PAY_0"]
 categorical_features = nominal_features + pay_status_features
 
 def create_preprocessor(scale_numeric=True, min_frequency=None, exclude_features=None):
-    """ Tworzy preprocessor dla cech numerycznych i kategorycznych.
-    
+    """
+    Tworzy preprocessor dla cech numerycznych i kategorycznych.
+
     Parametry:
-    numeric_features - lista cech numerycznych,
-    nominal_features - lista cech nominalnych,
-    pay_status_features - lista cech porządkowych,
-    scale_numeric - określa czy skalować cechy numeryczne.
+    scale_numeric : bool
+        Określa, czy standaryzować cechy numeryczne.
+    min_frequency : int, float lub None
+        Minimalna częstotliwość kategorii przekazywana do OneHotEncoder.
+        Rzadsze kategorie są łączone w jedną kategorię.
+    exclude_features : list lub None
+        Lista cech, które należy wykluczyć z preprocessingu.
 
     Zwraca:
-    Obiekt ColumnTransformer
+    ColumnTransformer
+        Obiekt wykonujący preprocessing wskazanych grup cech.
     """
+
     excluded = set(exclude_features or [])
     numeric_cols = [
         col for col in numeric_features
